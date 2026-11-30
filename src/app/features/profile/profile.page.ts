@@ -1,10 +1,10 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { ProfileDto } from '@app/core/api/models/index';
+import { ProfileService } from '@core/api/services/profile.service';
+import { TokenStorageService } from '@core/auth/token-storage.service';
 import { finalize } from 'rxjs';
-import { UserDto } from '../../../api/models/user-dto';
-import { ProfileService } from '../../../api/services/profile.service';
-import { TokenStorageService } from '../../core/auth/token-storage.service';
 
 @Component({
   selector: 'app-profile-page',
@@ -18,7 +18,7 @@ export class ProfilePage {
   private readonly profiles = inject(ProfileService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly profile = signal<UserDto | null>(null);
+  readonly profile = signal<ProfileDto | null>(null);
   readonly pending = signal(false);
   readonly error = signal('');
 
@@ -31,7 +31,7 @@ export class ProfilePage {
     this.pending.set(true);
     this.error.set('');
     this.profiles
-      .getProfile()
+      .get()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.pending.set(false)),
