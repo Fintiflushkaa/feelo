@@ -31,10 +31,9 @@ export const routes: Routes = [
       },
       {
         path: 'wellbeing',
-        canActivate: [authGuard, onboardingGuard],
-        loadComponent: () =>
-          import('./features/wellbeing/wellbeing.page').then((m) => m.WellbeingPage),
-        title: 'Feelo · Состояние',
+        canActivate: [authGuard],
+        loadChildren: () => import('./features/wellbeing/wellbeing.routes'),
+        title: 'Feelo · Ритм',
       },
       {
         path: 'statistics',

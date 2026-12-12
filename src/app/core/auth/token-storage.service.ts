@@ -14,10 +14,20 @@ export class TokenStorageService {
 
   setToken(token: string): void {
     if (!this.isCurrent(token)) throw new Error('Invalid authentication token');
+    localStorage.removeItem('profileId');
     localStorage.setItem('token', token);
   }
 
+  getProfileId(): string | null {
+    return this.getToken() && localStorage.getItem('profileId');
+  }
+
+  rememberProfileId(id: string): void {
+    localStorage.setItem('profileId', id);
+  }
+
   clear(): void {
+    localStorage.removeItem('profileId');
     localStorage.removeItem('token');
   }
 
