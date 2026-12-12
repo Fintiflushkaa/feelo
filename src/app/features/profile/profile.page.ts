@@ -1,10 +1,6 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
-import { ProfileDto } from '@app/core/api/models/index';
-import { ProfileService } from '@core/api/services/profile.service';
-import { TokenStorageService } from '@core/auth/token-storage.service';
-import { finalize } from 'rxjs';
+﻿import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ProfileRepository } from '@data/profile/profile.repository';
 
 @Component({
   selector: 'app-profile-page',
@@ -13,37 +9,29 @@ import { finalize } from 'rxjs';
   styleUrl: './profile.page.scss',
 })
 export class ProfilePage {
-  private readonly tokens = inject(TokenStorageService);
-  private readonly router = inject(Router);
-  private readonly profiles = inject(ProfileService);
-  private readonly destroyRef = inject(DestroyRef);
-
-  readonly profile = signal<ProfileDto | null>(null);
-  readonly pending = signal(false);
-  readonly error = signal('');
+  readonly profiles = inject(ProfileRepository);
+  readonly profile = this.profiles.profile;
+  readonly pending = this.profiles.loading;
+  readonly error = this.profiles.error;
+  readonly busy = computed(
+    () => this.pending() || this.profiles.saving() || this.profiles.deleting(),
+  );
+  readonly panel = signal<'name' | 'delete' | null>(null);
+  readonly draft = signal('');
 
   constructor() {
-    this.loadProfile();
+    if (!this.profile()) void this.profiles.load();
   }
 
-  loadProfile(): void {
-    if (this.pending()) return;
-    this.pending.set(true);
-    this.error.set('');
-    this.profiles
-      .get()
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.pending.set(false)),
-      )
-      .subscribe({
-        next: (profile) => this.profile.set(profile),
-        error: () => this.error.set('Не удалось загрузить профиль. Попробуйте ещё раз.'),
-      });
+  edit() {
+    this.draft.set(this.profile()?.name ?? '');
+    this.panel.set('name');
   }
 
-  logout(): void {
-    this.tokens.clear();
-    void this.router.navigateByUrl('/auth', { replaceUrl: true });
+  async save(event: Event) {
+    event.preventDefault();
+    if (!this.draft().trim() || this.busy()) return;
+    await this.profiles.rename(this.draft());
+    if (!this.error()) this.panel.set(null);
   }
 }
