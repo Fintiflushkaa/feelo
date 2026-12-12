@@ -1,0 +1,117 @@
+<section class="profile" aria-label="Профиль пользователя">
+  <header class="profile__identity" [attr.aria-busy]="pending()">
+    <div class="profile__avatar" role="img" aria-label="Фото профиля отсутствует"></div>
+    @if (profile(); as user) {
+      <h1 class="profile__name">{{ user.name }}</h1>
+      <p class="profile__description">Описание профиля</p>
+    } @else if (pending()) {
+      <p class="profile__description" role="status">Загрузка профиля…</p>
+    }
+    @if (error()) {
+      <p class="profile__description" role="alert">{{ error() }}</p>
+      @if (!profile()) {
+        <button class="profile__retry" type="button" (click)="profiles.load()">Повторить</button>
+      }
+    }
+    @if (profiles.saving()) {
+      <p role="status">Сохраняем имя…</p>
+    } @else if (profiles.queued()) {
+      <p role="status">Имя сохранено на устройстве. Отправим его, когда появится связь.</p>
+    } @else if (profiles.cached()) {
+      <p role="status">Показан сохранённый профиль.</p>
+    }
+  </header>
+
+  <ul class="profile__menu" aria-label="Настройки профиля">
+    <li class="profile__item">
+      <button
+        class="profile__link"
+        type="button"
+        [disabled]="!profile() || busy()"
+        [attr.aria-expanded]="panel() === 'name'"
+        (click)="panel() === 'name' ? panel.set(null) : edit()"
+      >
+        <span>Личные данные</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6" /></svg>
+      </button>
+      @if (panel() === 'name') {
+        <form class="profile__panel" (submit)="save($event)">
+          <label for="profile-name">Имя</label>
+          <input
+            id="profile-name"
+            type="text"
+            autocomplete="name"
+            required
+            [value]="draft()"
+            (input)="draft.set($event.target.value)"
+            [disabled]="busy()"
+          />
+          <div class="profile__actions">
+            <button
+              type="submit"
+              [disabled]="busy() || !draft().trim() || draft().trim() === profile()?.name"
+            >
+              Сохранить
+            </button>
+            <button type="button" [disabled]="busy()" (click)="panel.set(null)">Отмена</button>
+          </div>
+        </form>
+      }
+    </li>
+    <li class="profile__item">
+      <a class="profile__link" routerLink="/onboarding">
+        <span>Анкета</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6" /></svg>
+      </a>
+    </li>
+    <li class="profile__item">
+      <button class="profile__link" type="button" [disabled]="busy()" (click)="profiles.load()">
+        <span>{{ pending() ? 'Обновляем профиль…' : 'Синхронизировать профиль' }}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6" /></svg>
+      </button>
+    </li>
+    <li class="profile__item">
+      <button class="profile__link" type="button" disabled title="Раздел пока недоступен">
+        <span>Поддержка</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6" /></svg>
+      </button>
+    </li>
+    <li class="profile__item profile__item--danger">
+      <button
+        class="profile__link profile__link--danger"
+        type="button"
+        [disabled]="!profile() || busy()"
+        [attr.aria-expanded]="panel() === 'delete'"
+        (click)="panel.set(panel() === 'delete' ? null : 'delete')"
+      >
+        Удалить аккаунт
+      </button>
+      @if (panel() === 'delete') {
+        <div class="profile__panel">
+          <p>Удалить аккаунт и его данные? Отменить это действие нельзя.</p>
+          <div class="profile__actions">
+            <button type="button" [disabled]="busy()" (click)="panel.set(null)">Отмена</button>
+            <button
+              type="button"
+              class="profile__confirm"
+              [disabled]="busy()"
+              (click)="profiles.deleteAccount()"
+            >
+              {{ profiles.deleting() ? 'Удаляем…' : 'Да, удалить' }}
+            </button>
+          </div>
+        </div>
+      }
+    </li>
+    <li class="profile__item profile__item--danger">
+      <button
+        class="profile__link profile__link--danger"
+        type="button"
+        [disabled]="busy()"
+        (click)="profiles.logout()"
+      >
+        Выйти
+      </button>
+    </li>
+  </ul>
+</section>

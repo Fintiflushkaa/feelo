@@ -1,15 +1,10 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ProfileService } from '../api/services/profile.service';
-import { map } from 'rxjs';
+import { ProfileRepository } from '@data/profile/profile.repository';
 
-export const onboardingGuard = () => {
+export const onboardingGuard = async () => {
   const router = inject(Router);
-  return inject(ProfileService)
-    .get()
-    .pipe(
-      map((p) =>
-        typeof p.onboardingCompletedAt === 'string' ? true : router.createUrlTree(['/onboarding']),
-      ),
-    );
+  const profile = await inject(ProfileRepository).load();
+  if (!profile) return false;
+  return typeof profile.onboardingCompletedAt === 'string' || router.createUrlTree(['/onboarding']);
 };
