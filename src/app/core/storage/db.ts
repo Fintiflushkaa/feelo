@@ -1,3 +1,4 @@
+import type { RhythmRecord } from './storage.models';
 import Dexie, { type Table } from 'dexie';
 import type { OutboxRecord, TaskRecord } from './storage.models';
 
@@ -15,6 +16,7 @@ export function userDbName(userId: string): string {
 }
 
 export class FeeloDb extends Dexie {
+  readonly rhythm: Table<RhythmRecord, string>;
   readonly tasks: Table<TaskRecord, string>;
   readonly outbox: Table<OutboxRecord, number>;
 
@@ -23,6 +25,8 @@ export class FeeloDb extends Dexie {
 
     this.version(1).stores(dbSchema);
 
+    this.version(2).stores({ rhythm: 'id' });
+    this.rhythm = this.table('rhythm');
     this.tasks = this.table('tasks');
     this.outbox = this.table('outbox');
 

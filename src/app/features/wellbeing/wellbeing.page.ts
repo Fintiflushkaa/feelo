@@ -1,9 +1,8 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { catchError, finalize, forkJoin, of } from 'rxjs';
-import { CircadianService } from '@api/services/circadian.service';
-import { ProfileService } from '@api/services/profile.service';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { RhythmRepository, RhythmStart } from '@data/rhythm/rhythm.repository';
 import { CircadianCurveDto } from '@api/models/circadian-curve-dto';
 import { EnergyCurveKind } from '@api/models/energy-curve-kind';
 import { ProfileDto } from '@api/models/profile-dto';
@@ -24,8 +23,9 @@ const CHARTS: { kind: EnergyCurveKind; title: string; color: string }[] = [
   styleUrl: './wellbeing.page.scss',
 })
 export class WellbeingPage {
-  private readonly circadian = inject(CircadianService);
-  private readonly profiles = inject(ProfileService);
+  private readonly repository = inject(RhythmRepository);
+  readonly hasData = signal(false);
+  readonly stale = signal(false);
   private readonly destroyRef = inject(DestroyRef);
   readonly date = localDate(new Date());
   readonly pending = signal(false);
@@ -83,34 +83,39 @@ export class WellbeingPage {
   });
 
   constructor() {
-    this.load();
+    const initial: RhythmStart | undefined = inject(ActivatedRoute).snapshot.data['rhythm'];
+    if (initial) {
+      this.profile.set(initial.profile);
+      const cached = initial.cached;
+      if (cached?.date === this.date && cached.curves) {
+        this.curves.set(cached.curves);
+        this.hasData.set(true);
+      }
+    }
+    this.load(initial);
   }
 
-  load(): void {
+  load(initial?: RhythmStart): void {
     if (this.pending()) return;
     this.pending.set(true);
     this.error.set('');
     this.profileError.set(false);
-    forkJoin({
-      curves: this.circadian.get({ date: this.date }),
-      profile: this.profiles.get().pipe(
-        catchError(() => {
-          this.profileError.set(true);
-          return of(null);
-        }),
-      ),
-    })
+    this.repository
+      .refresh(this.date, initial)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.pending.set(false)),
       )
-      .subscribe({
-        next: ({ curves, profile }) => {
+      .subscribe(({ curves, profile }) => {
+        if (profile) this.profile.set(profile);
+        this.profileError.set(!this.profile());
+        if (curves) {
           this.curves.set(curves);
-          this.profile.set(profile);
-        },
-        error: () =>
-          this.error.set('Не удалось загрузить ритм. Проверьте подключение и попробуйте снова.'),
+          this.hasData.set(true);
+        } else if (!this.hasData()) {
+          this.error.set('Не удалось загрузить ритм. Проверьте подключение и попробуйте снова.');
+        }
+        this.stale.set(!curves || (!profile && !!this.profile()) || !!initial?.offline);
       });
   }
 

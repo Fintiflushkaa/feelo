@@ -61,6 +61,7 @@ describe('Rhythm page', () => {
     );
     expect(fixture.nativeElement.textContent).toContain('23:00 - 07:00');
     expect(fixture.nativeElement.querySelector('.wake-time').textContent).toBe('07:00');
+    expect(fixture.nativeElement.querySelector('.wake-switch')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.day-sleep').length).toBeGreaterThan(0);
   });
 

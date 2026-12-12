@@ -1,6 +1,6 @@
 <div class="rhythm">
   <h1>Ритм</h1>
-  @if (pending()) {
+  @if (pending() && !hasData()) {
     <p class="notice" role="status">Загружаем ваш ритм…</p>
   } @else if (error()) {
     <div class="notice" role="alert">
@@ -8,6 +8,12 @@
       <button type="button" (click)="load()">Попробовать снова</button>
     </div>
   } @else {
+    @if (stale()) {
+      <p class="hint" role="status">
+        Показаны сохранённые данные.
+        <button type="button" [disabled]="pending()" (click)="load()">Обновить</button>
+      </p>
+    }
     <section aria-labelledby="sleep-title">
       <h2 id="sleep-title">Режим сна</h2>
       @if (profileError()) {
@@ -31,15 +37,7 @@
           </p>
         </div>
       </div>
-      <div class="wake-heading">
-        <h2 id="wake-title">Обязательное время пробуждения</h2>
-        <span
-          class="wake-switch"
-          [class.wake-switch--on]="!!wakeTime()"
-          role="img"
-          [attr.aria-label]="wakeTime() ? 'Установлено' : 'Не установлено'"
-        ></span>
-      </div>
+      <h2 class="wake-heading" id="wake-title">Обязательное время пробуждения</h2>
       <div class="wake-time" aria-labelledby="wake-title">{{ clock(wakeTime()) }}</div>
       <p class="hint">Например: встаю не позже 07:00 из-за работы</p>
       @if (!profile()?.sleepProfile && !profileError()) {

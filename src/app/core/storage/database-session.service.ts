@@ -14,7 +14,8 @@ export class DatabaseSessionService {
   readonly db$ = this.currentDb.asObservable();
 
   async open(userId: string): Promise<void> {
-    console.log(userId);
+    const current = this.currentDb.value;
+    if (current?.userId === userId && current.isOpen()) return;
     const generation = ++this.connectGeneration;
 
     this.releaseCurrentDb();

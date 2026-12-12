@@ -55,40 +55,10 @@ a:focus-visible {
   line-height: 1.5;
 }
 .wake-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   margin: 28px 0 10px;
 }
-.wake-heading h2 {
-  margin: 0;
-}
-.wake-switch {
-  width: 42px;
-  height: 26px;
-  flex-shrink: 0;
-  padding: 1px;
-  border-radius: 20px;
-  background: #c8ccbf;
-}
-.wake-switch::after {
-  content: '';
-  display: block;
-  height: 24px;
-  width: 24px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 2px #0002;
-}
-.wake-switch--on {
-  background: #6b8270;
-}
-.wake-switch--on::after {
-  margin-left: 16px;
-}
 .wake-time {
-  padding: 7px 44px;
+  padding: 7px 18px;
   border-radius: 24px;
   background: #fcf8f0;
   font-size: 14px;
@@ -245,7 +215,7 @@ a:focus-visible {
   .chart-card {
     margin-inline: 0;
   }
-  .wake-heading h2 {
+  .wake-heading {
     font-size: 14px;
   }
 }
