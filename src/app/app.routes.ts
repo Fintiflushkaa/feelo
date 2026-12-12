@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { AppShellComponent } from '@shared/layout/app-shell/app-shell.component';
 import { AuthPage } from './features/auth/auth.page';
 import { authGuard } from './core/auth/auth.guard';
+import { onboardingGuard } from './core/onboarding/onboarding.guard';
 
 export const routes: Routes = [
   {
@@ -17,40 +18,40 @@ export const routes: Routes = [
       },
       {
         path: 'home',
-        canActivate: [authGuard],
+        canActivate: [authGuard, onboardingGuard],
         loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
         title: 'Feelo · Главная',
       },
       {
         path: 'schedule',
-        canActivate: [authGuard],
+        canActivate: [authGuard, onboardingGuard],
         loadComponent: () =>
           import('./features/schedule/schedule.page').then((m) => m.SchedulePage),
         title: 'Feelo · Расписание',
       },
       {
         path: 'wellbeing',
-        canActivate: [authGuard],
+        canActivate: [authGuard, onboardingGuard],
         loadComponent: () =>
           import('./features/wellbeing/wellbeing.page').then((m) => m.WellbeingPage),
         title: 'Feelo · Ритм',
       },
       {
         path: 'statistics',
-        canActivate: [authGuard],
+        canActivate: [authGuard, onboardingGuard],
         loadComponent: () =>
           import('./features/statistics/statistics.page').then((m) => m.StatisticsPage),
         title: 'Feelo · Статистика',
       },
       {
         path: 'profile',
-        canActivate: [authGuard],
+        canActivate: [authGuard, onboardingGuard],
         loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
         title: 'Feelo · Профиль',
       },
       {
         path: 'settings',
-        canActivate: [authGuard],
+        canActivate: [authGuard, onboardingGuard],
         loadComponent: () =>
           import('./features/settings/settings.page').then((m) => m.SettingsPage),
         title: 'Feelo · Настройки',
