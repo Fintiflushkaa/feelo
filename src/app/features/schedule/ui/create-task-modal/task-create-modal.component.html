@@ -1,0 +1,170 @@
+<dialog #dialog class="task-card" [attr.aria-labelledby]="id + '-heading'" [attr.aria-busy]="saving()"
+  (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="onPointerDown($event)" (click)="onClick($event)">
+  <header class="task-card__header">
+    <h2 [id]="id + '-heading'">Новая задача</h2>
+    <button class="task-card__close" type="button" aria-label="Закрыть" [disabled]="saving()" (click)="close()">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+        <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+    </button>
+  </header>
+
+  <form class="task-form" (submit)="submit($event)">
+    <fieldset class="task-form__fields" [disabled]="saving()">
+      <legend class="visually-hidden">Параметры новой задачи</legend>
+
+      <div class="field">
+        <label class="field__label" [for]="id + '-name'">Название задачи</label>
+        <input #nameInput class="field__control" [id]="id + '-name'" name="name" type="text" placeholder="Введите текст"
+          [attr.aria-describedby]="requiredErrors().name ? id + '-name-hint' : null"
+          [attr.aria-invalid]="requiredErrors().name || null" required autofocus [value]="name()"
+          (input)="name.set(nameInput.value)" (invalid)="onInvalid()" />
+        @if (requiredErrors().name) {
+        <small class="field__hint field__hint--error" [id]="id + '-name-hint'">*Обязательное поле</small>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" [for]="id + '-description'">Описание задачи</label>
+        <textarea #descriptionInput class="field__control" [id]="id + '-description'" name="description"
+          placeholder="Введите текст" [value]="description()"
+          (input)="description.set(descriptionInput.value)"></textarea>
+      </div>
+
+      <fieldset class="field" [attr.aria-invalid]="requiredErrors().priority || null"
+        [attr.aria-describedby]="requiredErrors().priority ? id + '-priority-hint' : null">
+        <legend class="field__label">Приоритет задачи</legend>
+        <details #priorityPicker class="picker">
+          <summary #prioritySummary>
+            @for (option of priorities; track option.value) {
+            @if (priority() === option.value) {
+            {{ option.label }}
+            }
+            }
+            @if (priority() === null) {
+            Выберите приоритет задачи
+            }
+          </summary>
+          <div class="picker__options">
+            @for (option of priorities; track option.value) {
+            <label>
+              <input type="radio" [name]="id + '-priority'" [value]="option.value" required
+                [checked]="priority() === option.value" (change)="
+                    priority.set(option.value); priorityPicker.open = false; prioritySummary.focus()
+                  " (click)="priorityPicker.open = false; prioritySummary.focus()"
+                (invalid)="onInvalid(priorityPicker)" />
+              <span>{{ option.label }}</span>
+            </label>
+            }
+          </div>
+        </details>
+        @if (requiredErrors().priority) {
+        <small class="field__hint field__hint--error" [id]="id + '-priority-hint'">*Обязательное поле</small>
+        }
+      </fieldset>
+
+      <fieldset class="field" [attr.aria-invalid]="requiredErrors().type || null"
+        [attr.aria-describedby]="requiredErrors().type ? id + '-type-hint' : null">
+        <legend class="field__label">Тип задачи</legend>
+        <details #typePicker class="picker picker--type">
+          <summary #typeSummary>
+            {{ type() === null ? 'Выберите тип задачи' : (type() | taskCategory) }}
+          </summary>
+          <div class="picker__options">
+            @for (category of categories; track category) {
+            <label>
+              <input type="radio" [name]="id + '-type'" [value]="category" required [checked]="type() === category"
+                (change)="type.set(category); typePicker.open = false; typeSummary.focus()"
+                (click)="typePicker.open = false; typeSummary.focus()" (invalid)="onInvalid(typePicker)" />
+              <span>{{ category | taskCategory }}</span>
+            </label>
+            }
+          </div>
+        </details>
+        @if (requiredErrors().type) {
+        <small class="field__hint field__hint--error" [id]="id + '-type-hint'">*Обязательное поле</small>
+        }
+      </fieldset>
+
+      <fieldset class="field" [attr.aria-invalid]="requiredErrors().date || null"
+        [attr.aria-describedby]="requiredErrors().date ? id + '-date-hint' : null">
+        <legend class="field__label">Дата</legend>
+        <div class="calendar">
+          <div class="calendar__header">
+            <span>Выбор даты</span>
+            <div class="calendar__month">
+              <button class="calendar__arrow" type="button" aria-label="Предыдущий месяц" (click)="moveMonth(-1)">
+                <span class="arrow arrow--prev" aria-hidden="true"></span>
+              </button>
+              <span aria-live="polite">{{ monthLabel() }}</span>
+              <button class="calendar__arrow" type="button" aria-label="Следующий месяц" (click)="moveMonth(1)">
+                <span class="arrow arrow--next" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="calendar__grid">
+            @for (weekday of weekdays; track weekday; let index = $index) {
+            <b [class.weekend]="index >= 5">{{ weekday }}</b>
+            }
+            @for (cell of days(); track cell?.date ?? $index; let index = $index) {
+            @if (cell) {
+            <label [class.weekend]="index % 7 >= 5">
+              <input type="radio" [name]="id + '-date'" [value]="cell.date" [attr.aria-label]="cell.date"
+                [checked]="date() === cell.date" (change)="date.set(cell.date)" />
+              <span>{{ cell.day }}</span>
+            </label>
+            } @else {
+            <span aria-hidden="true"></span>
+            }
+            }
+          </div>
+        </div>
+        @if (requiredErrors().date) {
+        <small class="field__hint field__hint--error" [id]="id + '-date-hint'">*Обязательное поле</small>
+        }
+        @if (date()) {
+        <small class="field__hint">Выбрано: {{ date() }}</small>
+        }
+      </fieldset>
+
+      <div class="field">
+        <label class="field__label" [for]="id + '-time'">Время</label>
+        <input #timeInput class="field__control" [id]="id + '-time'" name="time" type="time" step="60"
+          [attr.aria-describedby]="id + '-time-hint'" [value]="time()" (input)="time.set(timeInput.value)" />
+        <small class="field__hint field__hint--time" [id]="id + '-time-hint'">
+          Без указания время будет выбрано автоматически
+        </small>
+      </div>
+
+      <div class="field">
+        <label class="field__label" [for]="id + '-duration'">Длительность задачи</label>
+        <input #durationInput class="field__control" [id]="id + '-duration'" name="duration" type="text"
+          placeholder="Например, 00:30" [attr.aria-describedby]="
+            id +
+            '-duration-hint' +
+            (requiredErrors().duration ? ' ' + id + '-duration-required' : '')
+          " [attr.aria-invalid]="requiredErrors().duration || null" required pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
+          title="Длительность в формате ЧЧ:ММ, например 00:30" [value]="duration()"
+          (input)="duration.set(durationInput.value)" (invalid)="onInvalid()" />
+        @if (requiredErrors().duration) {
+        <small class="field__hint field__hint--error" [id]="id + '-duration-required'">*Обязательное поле</small>
+        }
+        <small class="field__hint" [id]="id + '-duration-hint'">ЧЧ:ММ, например 00:30 — 30 минут</small>
+      </div>
+
+      <div class="field">
+        <label class="field__label" [for]="id + '-deadline'">Дедлайн выполнения задачи</label>
+        <input #deadlineInput class="field__control" [id]="id + '-deadline'" name="deadline" type="datetime-local"
+          step="60" [value]="deadline()" (input)="deadline.set(deadlineInput.value)" />
+      </div>
+
+      @if (error()) {
+      <p class="task-form__error" role="alert">{{ error() }}</p>
+      }
+      <button class="task-form__submit" type="submit">
+        {{ saving() ? 'Сохраняем…' : 'Создать задачу' }}
+      </button>
+    </fieldset>
+  </form>
+</dialog>

@@ -1,0 +1,30 @@
+<fieldset class="filters" aria-label="Категория задач">
+  <label class="filter">
+    <input type="radio" name="category" value="all" [checked]="activeFilter() === null" (change)="select(null)" />
+    <span>Все</span>
+  </label>
+
+  <label class="filter">
+    <input type="radio" name="category" value="Social" [checked]="activeFilter() === 'Social'"
+      (change)="select('Social')" />
+    <span>Социальная</span>
+  </label>
+
+  <label class="filter">
+    <input type="radio" name="category" value="Physical" [checked]="activeFilter() === 'Physical'"
+      (change)="select('Physical')" />
+    <span>Физическая</span>
+  </label>
+
+  <label class="filter">
+    <input type="radio" name="category" value="Mental" [checked]="activeFilter() === 'Mental'"
+      (change)="select('Mental')" />
+    <span>Умственная</span>
+  </label>
+
+  <label class="filter">
+    <input type="radio" name="category" value="Routine" [checked]="activeFilter() === 'Routine'"
+      (change)="select('Routine')" />
+    <span>Рутинная</span>
+  </label>
+</fieldset>

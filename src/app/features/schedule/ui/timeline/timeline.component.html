@@ -1,0 +1,11 @@
+<div class="days">
+  @for(day of filteredTimelineTasks(); track day.date){
+  <section class="day" aria-labelledby="heading-16">
+    <h2 id="heading-16">{{day.date | timelineDate}}</h2>
+    <ul class="task-list">
+      @for(task of day.tasks;track task.id){
+      <app-task [task]="task" />
+      }
+    </ul>
+  </section>
+  }

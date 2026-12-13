@@ -1,0 +1,9 @@
+<li class="task task--{{task().type.toLowerCase()}}">
+  <label class="task__row">
+    <input class="task__check" type="checkbox" [checked]="task().isCompleted" (click)="changeCompeteStatus()">
+    <span class="task__title">{{task().name}}</span>
+    <span class="task__badge">{{task().type | taskCategory}}</span>
+    <span class="task__time">{{formatTimeRange(task().from,task().to)}}</span>
+    <span class="task__note">{{task().description}}</span>
+  </label>
+</li>
