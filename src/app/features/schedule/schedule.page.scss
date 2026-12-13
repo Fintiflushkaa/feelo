@@ -1,0 +1,162 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap");
+
+$bg: #f4efe8;
+$card: #fcf7ef;
+$text: #281e1e;
+$muted: #363636;
+$green: #6b7f6e;
+$nav-text: #8a7362;
+$line: #c9bdaf;
+$categories: (
+  social: #ccf38d,
+  physical: #ffde7b,
+  mental: #9ddaff,
+  routine: #e6d9f4
+);
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: $text;
+  background: $bg;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid $green;
+  outline-offset: 3px;
+}
+
+.app {
+  --app-width: 480px;
+  --gutter: clamp(16px, 8vw, 31px);
+
+  max-width: var(--app-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 48px var(--gutter) 32px;
+  background: $bg;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 30px;
+  }
+}
+
+.add-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: $green;
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+
+  &:hover {
+    filter: brightness(0.93);
+  }
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.days {
+  display: grid;
+  gap: 24px;
+}
+
+.day {
+  padding: 14px 11px 9px 14px;
+  border-radius: 20px;
+  background: $card;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 19px;
+  }
+}
+
+.task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  display: none;
+  margin: 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: $card;
+  color: $muted;
+  font-size: 14px;
+}
+
+.app:has(.filter input[value="all"]:checked) {
+  .task:first-child .task__row {
+    padding-top: 0;
+  }
+  .task:last-child .task__row {
+    padding-bottom: 0;
+  }
+}
+
+@each $name, $color in $categories {
+  .app:has(.filter input[value="#{$name}"]:checked) {
+    .task:not(.task--#{$name}),
+    .day:not(:has(.task--#{$name})) {
+      display: none;
+    }
+
+    .task--#{$name} {
+      border-top: 0;
+    }
+    .task--#{$name} ~ .task--#{$name} {
+      border-top: 1px solid $line;
+    }
+
+    .task--#{$name}:not(.task--#{$name} ~ .task--#{$name}) .task__row {
+      padding-top: 0;
+    }
+
+    .task--#{$name}:not(:has(~ .task--#{$name})) .task__row {
+      padding-bottom: 0;
+    }
+
+    .days:not(:has(.task--#{$name})) .empty {
+      display: block;
+    }
+  }
+}

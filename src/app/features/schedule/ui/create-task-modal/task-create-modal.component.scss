@@ -1,0 +1,350 @@
+$surface: #f4efe8;
+$list: #fcf7ef;
+$accent: #6b7f6e;
+$ink: #281e1e;
+$stroke: 1px solid $accent;
+
+:host {
+  display: contents;
+  color: $ink;
+  font:
+    400 12px/1.4 Inter,
+    sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.task-card {
+  width: min(328px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px 19px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 20px;
+  background: $surface;
+  color: $ink;
+  font: inherit;
+  box-shadow: 0 16px 64px rgb(40 30 30 / 20%);
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  &::backdrop {
+    background: rgb(40 30 30 / 40%);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+  }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: $stroke;
+    border-radius: 50%;
+    background: transparent;
+    color: $ink;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid $ink;
+    outline-offset: 2px;
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+}
+
+.task-form {
+  &__fields {
+    display: grid;
+    gap: 12px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__submit {
+    min-height: 32px;
+    padding: 6px 12px;
+    border: $stroke;
+    border-radius: 16px;
+    background: $accent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__error {
+    margin: 0;
+    color: #9b2828;
+    overflow-wrap: anywhere;
+  }
+}
+
+.field {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &__label {
+    display: block;
+    margin: 0 0 4px;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  &__control {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 8px 13px;
+    border: $stroke;
+    border-radius: 30px;
+    background: transparent;
+    color: $ink;
+    font: inherit;
+    font-size: 11px;
+
+    &::placeholder {
+      color: $accent;
+      opacity: 1;
+    }
+  }
+
+  textarea.field__control {
+    min-height: 56px;
+    border-radius: 20px;
+    resize: vertical;
+  }
+
+  &__hint {
+    display: block;
+    margin-top: 4px;
+    color: $accent;
+    font-size: 10px;
+    line-height: 1.3;
+
+    &--time {
+      margin-top: 3px;
+    }
+
+    &--error {
+      color: #9b2828;
+    }
+  }
+}
+
+.picker {
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 30px;
+    padding: 7px 13px;
+    list-style: none;
+    border: $stroke;
+    border-radius: 30px;
+    color: $accent;
+    font-size: 11px;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "";
+      flex-shrink: 0;
+      width: 7px;
+      height: 7px;
+      border-right: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform 150ms ease;
+    }
+  }
+
+  &[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  &__options {
+    overflow: hidden;
+    margin-top: 2px;
+    padding-block: 6px;
+    border-radius: 20px;
+    background: $list;
+    font-size: 11px;
+
+    label {
+      position: relative;
+      display: block;
+    }
+
+    span {
+      display: block;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    input:checked + span {
+      background: rgb(107 127 110 / 22%);
+      font-weight: 500;
+    }
+
+    input:focus-visible + span {
+      outline-offset: -2px;
+    }
+  }
+
+  &--type &__options {
+    padding-bottom: 4px;
+  }
+}
+
+.visually-hidden,
+.picker input[type="radio"],
+.calendar input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.picker input:focus-visible + span,
+.calendar input:focus-visible + span {
+  outline: 2px solid $ink;
+}
+
+.calendar {
+  padding: 16px 12px;
+  border: $stroke;
+  border-radius: 30px;
+
+  &__header,
+  &__month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-weight: 500;
+  }
+
+  &__header {
+    flex-wrap: wrap;
+  }
+
+  &__month {
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  &__arrow {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $ink;
+    cursor: pointer;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: 28px;
+    gap: 4px 0;
+    margin: 8px auto 0;
+    text-align: center;
+
+    b,
+    label {
+      display: grid;
+      place-items: center;
+    }
+
+    label {
+      position: relative;
+    }
+
+    label span {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    input:checked + span {
+      background: $accent;
+      color: #fff;
+    }
+  }
+}
+
+.weekend {
+  color: #ac3838;
+}
+
+.arrow {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+
+  &--prev {
+    transform: translateX(2px) rotate(135deg);
+  }
+
+  &--next {
+    transform: translateX(-2px) rotate(-45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker summary::after {
+    transition: none;
+  }
+}

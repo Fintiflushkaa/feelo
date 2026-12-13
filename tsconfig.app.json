@@ -8,7 +8,7 @@
   },
   "include": [
     "src/**/*.ts"
-  ],
+, "src/app/features/schedule/ui/create-task"  ],
   "exclude": [
     "src/**/*.spec.ts"
   ]

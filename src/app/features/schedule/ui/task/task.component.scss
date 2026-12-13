@@ -1,0 +1,96 @@
+$text: #281e1e;
+$muted: #363636;
+$green: #6b7f6e;
+$line: #c9bdaf;
+$task-categories: (
+  social: #ccf38d,
+  physical: #ffde7b,
+  mental: #9ddaff,
+  routine: #e6d9f4
+);
+
+ul,
+li {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task {
+  // Разделитель только между строками, не перед первой задачей.
+  &:not([hidden]) ~ &:not([hidden]) {
+    border-top: 1px solid $line;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    column-gap: 8px;
+    align-items: start;
+    padding-block: 8px;
+    cursor: pointer;
+  }
+
+  &__title {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+    overflow-wrap: anywhere;
+  }
+
+  &__badge {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    margin-top: 1px;
+    padding: 2px 4px;
+    border-radius: 10px;
+    color: $muted;
+    font-size: 10px;
+    line-height: 12px;
+    white-space: nowrap;
+  }
+
+  &__time,
+  &__note {
+    grid-column: 2 / -1;
+    margin-top: 4px;
+    color: $muted;
+    font-size: 10px;
+    line-height: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  &__check {
+    grid-column: 1;
+    grid-row: 1;
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    margin: 1px 0 0;
+    border: 1px solid $green;
+    border-radius: 2px;
+    background: transparent;
+    cursor: pointer;
+
+    &:checked {
+      background: $green
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m3.5 7 2.625 2.625 4.375-5.25' fill='none' stroke='%23f4efe8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / 14px 14px no-repeat;
+    }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+    }
+  }
+}
+
+@each $name, $color in $task-categories {
+  .task--#{$name} .task__badge {
+    background: $color;
+  }
+}
