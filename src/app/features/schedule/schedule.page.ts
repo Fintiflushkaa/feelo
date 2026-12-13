@@ -3,16 +3,16 @@ import { AppDataSessionService } from '@app/core/data/tasks/app-data-session.ser
 import { TaskSyncScheduler } from '@app/core/data/tasks/task-sync.scheduler';
 import { TaskRepositoryService } from '@app/core/data/tasks/task.repository';
 import { taskErrorMessage } from './task-error-message';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { TimelineComponent } from './ui/timeline/timeline.component';
 import { ScheduleFilter } from './ui/schedule-filter/schedule-filter.component';
 import { TaskCategory } from '@app/core/api/models/task-category';
+import { TaskCreateModalComponent } from './ui/create-task-modal/task-create-modal.component';
 
 @Component({
   selector: 'app-schedule-page',
   templateUrl: 'schedule.page.html',
   styleUrl: 'schedule.page.scss',
-  imports: [TimelineComponent, ScheduleFilter],
+  imports: [TimelineComponent, ScheduleFilter, TaskCreateModalComponent],
 })
 export class SchedulePage implements OnInit {
   private readonly taskRepositoryService = inject(TaskRepositoryService);
@@ -26,6 +26,7 @@ export class SchedulePage implements OnInit {
   readonly status = signal('');
 
   activeFilter = signal<TaskCategory | null>(null);
+  readonly taskModalOpen = signal(false);
 
   async ngOnInit(): Promise<void> {
     await this.initialize();
