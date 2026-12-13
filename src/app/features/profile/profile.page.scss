@@ -7,14 +7,14 @@
   flex-direction: column;
   align-items: center;
   min-height: 100dvh;
-  padding: clamp(24px, calc(100dvh - 590px), 380px) 31px
+  padding: clamp(24px, calc(100dvh - 779px), 191px) 31px
     calc(124px + env(safe-area-inset-bottom, 0px));
   color: #2d2523;
 
   &__identity {
     width: 100%;
     max-width: 420px;
-    min-height: 166px;
+    min-height: 355px;
     text-align: center;
   }
 
@@ -36,8 +36,9 @@
 
   &__avatar {
     display: block;
+    max-width: 100%;
+    height: auto;
     margin: 0 auto 16px;
-    object-fit: contain;
   }
 
   &__name {
