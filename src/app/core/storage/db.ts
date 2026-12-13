@@ -1,6 +1,7 @@
 import type { RhythmRecord } from './storage.models';
 import Dexie, { type Table } from 'dexie';
 import type { OutboxRecord, TaskRecord } from './storage.models';
+import type { ProfileRecord } from './profile.storage';
 
 const dbSchema = {
   tasks: 'id, syncState',
@@ -18,16 +19,20 @@ export function userDbName(userId: string): string {
 export class FeeloDb extends Dexie {
   readonly rhythm: Table<RhythmRecord, string>;
   readonly tasks: Table<TaskRecord, string>;
+  readonly profiles: Table<ProfileRecord, string>;
   readonly outbox: Table<OutboxRecord, number>;
 
   constructor(readonly userId: string) {
     super(userDbName(userId), { autoOpen: false });
 
     this.version(1).stores(dbSchema);
+    this.version(2).stores({ rhythm: 'id' });
+    this.version(3).stores({ profiles: 'id' });
 
     this.version(2).stores({ rhythm: 'id' });
     this.rhythm = this.table('rhythm');
     this.tasks = this.table('tasks');
+    this.profiles = this.table('profiles');
     this.outbox = this.table('outbox');
 
     this.on('versionchange', () => {
