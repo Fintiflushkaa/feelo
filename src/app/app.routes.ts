@@ -64,6 +64,13 @@ export const routes: Routes = [
     title: 'Feelo · Вход',
   },
   {
+    path: 'profile-error',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profile/profile-error.page').then((m) => m.ProfileErrorPage),
+    title: 'Feelo · Ошибка загрузки профиля',
+  },
+  {
     path: 'onboarding',
     canActivate: [authGuard],
     loadComponent: () =>
