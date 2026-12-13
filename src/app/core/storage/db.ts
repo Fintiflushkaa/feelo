@@ -1,6 +1,5 @@
-import type { RhythmRecord } from './storage.models';
 import Dexie, { type Table } from 'dexie';
-import type { OutboxRecord, TaskRecord } from './storage.models';
+import type { OutboxRecord, RhythmRecord, TaskRecord } from './storage.models';
 import type { ProfileRecord } from './profile.storage';
 
 const dbSchema = {
@@ -28,8 +27,23 @@ export class FeeloDb extends Dexie {
     this.version(1).stores(dbSchema);
     this.version(2).stores({ rhythm: 'id' });
     this.version(3).stores({ profiles: 'id' });
+    this.version(4).upgrade(async (tx) => {
+      const rhythm = tx.table<RhythmRecord & { profile?: ProfileRecord['profile'] }>('rhythm');
+      const record = await rhythm.get('latest');
+      if (!record?.profile) return;
+      if (record.profile.id !== userId) {
+        await rhythm.delete('latest');
+        return;
+      }
 
-    this.version(2).stores({ rhythm: 'id' });
+      // Older versions could have the only offline copy of the profile in the rhythm cache.
+      const profiles = tx.table<ProfileRecord>('profiles');
+      if (!(await profiles.get(userId))) {
+        await profiles.add({ id: userId, profile: record.profile });
+      }
+      await rhythm.put({ id: 'latest', date: record.date, curves: record.curves });
+    });
+
     this.rhythm = this.table('rhythm');
     this.tasks = this.table('tasks');
     this.profiles = this.table('profiles');

@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { API_URL } from '@api/api-url';
 import { CircadianCurveDto } from '@api/models/circadian-curve-dto';
+import { TokenStorageService } from '@core/auth/token-storage.service';
 import { WellbeingPage } from './wellbeing.page';
 
 describe('Rhythm page', () => {
@@ -15,10 +16,21 @@ describe('Rhythm page', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
+    TestBed.inject(TokenStorageService).setToken(
+      'a.' + btoa(JSON.stringify({ exp: 4102444800 })) + '.c',
+    );
     fixture = TestBed.createComponent(WellbeingPage);
     fixture.detectChanges();
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    TestBed.inject(TokenStorageService).clear();
+    http.verify();
+  });
+
+  async function settled() {
+    await vi.waitFor(() => expect(fixture.componentInstance.pending()).toBe(false));
+    fixture.detectChanges();
+  }
 
   function curvesRequest() {
     return http.expectOne(
@@ -28,7 +40,7 @@ describe('Rhythm page', () => {
     );
   }
 
-  it('requests today and renders all five API curves and profile sleep data', () => {
+  it('requests today and renders all five API curves and profile sleep data', async () => {
     expect(fixture.nativeElement.textContent).toContain('Загружаем');
     const date = fixture.componentInstance.date;
     const curves: CircadianCurveDto[] = ['Routine', 'Mental', 'Physical', 'Social', 'General'].map(
@@ -54,7 +66,7 @@ describe('Rhythm page', () => {
         requiredWakeTime: '07:00:00',
       },
     });
-    fixture.detectChanges();
+    await settled();
     expect(fixture.nativeElement.querySelectorAll('.chart-line')).toHaveLength(5);
     expect(fixture.nativeElement.querySelector('.chart h2').textContent).toBe(
       'Общий график активности',
@@ -65,24 +77,24 @@ describe('Rhythm page', () => {
     expect(fixture.nativeElement.querySelectorAll('.day-sleep').length).toBeGreaterThan(0);
   });
 
-  it('keeps charts available when the sleep profile fails', () => {
+  it('keeps charts available when the sleep profile fails', async () => {
     curvesRequest().flush([]);
     http.expectOne(`${API_URL}/profile`).flush(null, { status: 500, statusText: 'Error' });
-    fixture.detectChanges();
+    await settled();
     expect(fixture.nativeElement.querySelectorAll('.chart')).toHaveLength(5);
     expect(fixture.nativeElement.textContent).toContain('Не удалось загрузить режим сна');
     expect(fixture.nativeElement.textContent).toContain('Пока нет данных');
   });
 
-  it('shows a retry action after a circadian request fails', () => {
+  it('shows a retry action after a circadian request fails', async () => {
     http.expectOne(`${API_URL}/profile`).flush({ id: 'id', name: 'Антон' });
     curvesRequest().flush(null, { status: 500, statusText: 'Error' });
-    fixture.detectChanges();
+    await settled();
     expect(fixture.nativeElement.textContent).toContain('Не удалось загрузить ритм');
     fixture.nativeElement.querySelector('.notice button').click();
     curvesRequest().flush([]);
     http.expectOne(`${API_URL}/profile`).flush({ id: 'id', name: 'Антон' });
-    fixture.detectChanges();
+    await settled();
     expect(fixture.nativeElement.querySelectorAll('.chart')).toHaveLength(5);
     expect(fixture.nativeElement.querySelector('.notice')).toBeNull();
   });

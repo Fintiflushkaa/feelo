@@ -1,4 +1,3 @@
-import type { ProfileDto } from '@api/models/profile-dto';
 import type { CircadianCurveDto } from '@api/models/circadian-curve-dto';
 import type {
   CreateTaskPayload,
@@ -13,7 +12,6 @@ export type { SyncState } from '../data/tasks/task.model';
 export interface RhythmRecord {
   id: 'latest';
   date: string;
-  profile: ProfileDto;
   curves: CircadianCurveDto[];
 }
 
