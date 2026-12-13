@@ -24,7 +24,7 @@ export class AuthFormComponent {
   readonly pending = signal(false);
   readonly form = this.builder.nonNullable.group({
     username: ['', [Validators.required, Validators.pattern(/\S/)]],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
