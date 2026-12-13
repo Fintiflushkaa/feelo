@@ -1,4 +1,4 @@
-import 'fake-indexeddb/auto';
+import { IDBKeyRange, indexedDB } from 'fake-indexeddb';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -20,6 +20,10 @@ describe('ProfilePage', () => {
   const profile = { id: 'alice', name: 'Мария', onboardingCompletedAt: '2026-01-01' };
   const token = 'a.' + btoa(JSON.stringify({ exp: 4102444800 })) + '.c';
   let repo: ProfileRepository;
+
+  beforeAll(() => {
+    Dexie.dependencies = { indexedDB, IDBKeyRange };
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -62,6 +66,21 @@ describe('ProfilePage', () => {
     expect(fixture.nativeElement.textContent).toContain('Описание профиля');
     expect(fixture.nativeElement.textContent).not.toContain('Антон');
     expect(fixture.nativeElement.textContent).not.toContain('Загрузка профиля');
+  });
+
+  it('reserves synchronization for Google Calendar and opens support in a new tab', async () => {
+    http.expectOne(url).flush(profile);
+    await settled();
+    const root: HTMLElement = fixture.nativeElement;
+    const calendar = Array.from(root.querySelectorAll('button')).find((button) =>
+      button.textContent.includes('Google Календарём'),
+    );
+    expect(calendar?.disabled).toBe(true);
+    expect(root.textContent).not.toContain('Синхронизировать профиль');
+    const support = root.querySelector<HTMLAnchorElement>('a[target="_blank"]');
+    expect(support?.textContent).toContain('Поддержка');
+    expect(support?.href).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    expect(support?.relList.contains('noopener')).toBe(true);
   });
 
   it('keeps the placeholder description when the API does not supply one', async () => {
@@ -160,7 +179,8 @@ describe('ProfilePage', () => {
     (await put()).error(new ProgressEvent('error'));
     await settled();
     expect(repo.profile()?.name).toBe('Аня');
-    const guard = TestBed.runInInjectionContext(() => onboardingGuard());
+    const state = TestBed.inject(Router).routerState.snapshot;
+    const guard = TestBed.runInInjectionContext(() => onboardingGuard(state.root, state));
     http.expectOne(url).error(new ProgressEvent('error'));
     expect(await guard).toBe(true);
     expect(repo.cached()).toBe(true);

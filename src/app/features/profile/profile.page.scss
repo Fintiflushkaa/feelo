@@ -130,6 +130,12 @@
     margin-top: 0;
   }
 
+  &__unavailable {
+    display: block;
+    color: #675e56;
+    line-height: 18px;
+  }
+
   &__link {
     display: flex;
     align-items: center;

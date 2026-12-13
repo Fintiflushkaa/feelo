@@ -65,16 +65,23 @@
       </a>
     </li>
     <li class="profile__item">
-      <button class="profile__link" type="button" [disabled]="busy()" (click)="profiles.load()">
-        <span>{{ pending() ? 'Обновляем профиль…' : 'Синхронизировать профиль' }}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6" /></svg>
+      <button class="profile__link" type="button" disabled>
+        <span>
+          Синхронизация с Google Календарём
+          <small class="profile__unavailable">Пока недоступно</small>
+        </span>
       </button>
     </li>
     <li class="profile__item">
-      <button class="profile__link" type="button" disabled title="Раздел пока недоступен">
+      <a
+        class="profile__link"
+        href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         <span>Поддержка</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6" /></svg>
-      </button>
+      </a>
     </li>
     <li class="profile__item profile__item--danger">
       <button
